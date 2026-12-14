@@ -13,7 +13,7 @@
  *
  * Behaviour (as the first RC-303 page): audio starts on a tap (host.start makes and resumes the context in the gesture and
  * awaits the worklet module); the status line names the engine and warns in amber on the approximate fallback; the panel is
- * the real one from ui/panels.js in its portrait arrangement under 720 px wide, else landscape, fitted to the width (and on a
+ * the real one from ui/panels.js in its portrait arrangement on a phone (under 720 px wide on a touch screen), else landscape, fitted to the width (and on a
  * desk to the height left under the bar); play and stop, pattern slots, tempo, the optional kick and drive, undo and redo, and
  * W1's Presets menus when that global exists (hidden otherwise). The page's markup is optional: missing nodes are built.
  *
@@ -186,7 +186,15 @@
     function def() { return panelKey ? root.Panels.get(panelKey) : null; }
     function wantLayout() {
       var d = def(); if (!d || !d.layouts) return null;
-      return (root.innerWidth || 1024) < 720 && d.layouts.portrait ? 'portrait' : (d.layouts.landscape ? 'landscape' : null);
+      return phone() && d.layouts.portrait ? 'portrait' : (d.layouts.landscape ? 'landscape' : null);
+    }
+    // the portrait arrangement is for a phone: a narrow window on a touch screen. A computer with a mouse keeps the desk
+    // arrangement at any width, scaled to fit (the owner's word of 14 December 2026). Without matchMedia (the checks'
+    // sandbox) the width alone decides, as before.
+    function phone() {
+      if ((root.innerWidth || 1024) >= 720) return false;
+      if (typeof root.matchMedia !== 'function') return true;
+      try { return root.matchMedia('(pointer: coarse)').matches || root.matchMedia('(hover: none)').matches; } catch (e) { return true; }
     }
     function mount() {
       var device = host.device('track:' + dev);

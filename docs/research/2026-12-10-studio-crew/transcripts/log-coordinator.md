@@ -504,3 +504,12 @@ The entry above says `main` was fast-forwarded to the milestone. It was not: tha
 - **That row, at last named:** "default theme, system view: identical to the page without appearance.js, byte for byte". Run alone on the quiet copy it failed 3 times of 3 on `25282b2` and once of two on the unchanged `3aeb9a0`, so it is not from this change. The two pictures the check saves differ in 3 pixels, by one level, at x 999 to 1001, y 40 to 41 of 1280 by 800: the toolbar's output meter, still moving when the pictures are taken. The check tried three times; it now tries up to twelve, 200 ms apart, and is still an exact comparison. Four runs after that: 409, exit 0, each. This is the row that failed once on 10 December.
 - **selfcheck's time:** twice it did not finish inside a 100 s limit the coordinator had set; timed in full it passes in 268 s on `3aeb9a0` and 240 s on the changed tree (4 cores, the container restarted about a quarter of an hour before). Whether it took this long before the restart was never timed.
 - `main` and `preview` moved to this commit together.
+
+## 2026-12-14 02:32 EST (07:32 UTC): the instrument pages keep the desk arrangement on a computer; the README's RC-909 picture
+
+- After a design review (findings given to the owner in the conversation, nothing changed by it), the owner wrote: "In desktop don't use the rc909 mobile view and in the readme update the image to desktop as well".
+- **Cause:** `app/solo/solo.js` chose the portrait (phone) arrangement of a panel by window width alone, under 720 px, so a narrow window on a computer got the phone panel. Now it takes the portrait arrangement only under 720 px **and** on a touch screen (`pointer: coarse` or `hover: none`); a computer with a mouse keeps the desk arrangement at any width, scaled to fit. Without `matchMedia` (the checks' sandbox) the width alone decides, as before. The page bar's own narrow style (`solo.css`, under 720 px) is unchanged. This applies to all five instrument pages, not only the RC-909.
+- **Measured** (headless Chromium): desktop at 1440, 700 and 500 px: RC-909 and RC-303 in the desk arrangement (viewBox 1200 wide), no sideways scroll, no page errors; iPhone 13 profile: portrait (viewBox 560 wide), 390 px, no errors.
+- `tools/doc-shots.js` takes a phone-sized shot as a phone (touch, mobile); `solo-909-phone.png` and `solo-303-phone.png` retaken with it.
+- **README:** the phone RC-909 picture replaced by the desktop one, full width under the other four.
+- Checks: solo 245, pages-audio 39, site 112, browser 56, panels 275, each exit 0.

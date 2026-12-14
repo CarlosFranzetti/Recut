@@ -160,7 +160,8 @@ shot('studio-rack', [1412, 471], APP, 1, async function (p) { await studio(p); r
   try {
     for (var s of SHOTS) {
       if (only.length && only.indexOf(s.name) < 0) continue;
-      var ctx = await browser.newContext({ viewport: s.vp, deviceScaleFactor: s.dsf });
+      // a phone-sized shot is taken as a phone (touch, mobile): the instrument pages arrange for a phone only on a touch screen
+      var ctx = await browser.newContext(Object.assign({ viewport: s.vp, deviceScaleFactor: s.dsf }, s.vp.width < 720 ? { isMobile: true, hasTouch: true } : {}));
       var page = await ctx.newPage(), errs = [];
       page.on('pageerror', function (e) { errs.push(e.message); });
       var file = path.join(OUT, s.name + '.png');

@@ -81,8 +81,9 @@ to start the sound:
 | | |
 |---|---|
 | ![RC-303 page](docs/screenshots/solo-303-desktop.png) | ![RC-D page](docs/screenshots/solo-d-desktop.png) |
-| ![RC-106 page](docs/screenshots/solo-106-desktop.png) | ![RC-909 page](docs/screenshots/solo-909-desktop.png) |
-| ![RC-808 page](docs/screenshots/solo-808-desktop.png) | ![RC-909 page on a phone](docs/screenshots/solo-909-phone.png) |
+| ![RC-106 page](docs/screenshots/solo-106-desktop.png) | ![RC-808 page](docs/screenshots/solo-808-desktop.png) |
+
+![RC-909 page](docs/screenshots/solo-909-desktop.png)
 
 ## Import a track and separate stems
 
