@@ -1,0 +1,10 @@
+{
+  "name": "recut-site",
+  "version": "0.2.0",
+  "description": "ReCut static site with Vercel Analytics",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
