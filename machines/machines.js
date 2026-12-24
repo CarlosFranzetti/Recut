@@ -44,7 +44,7 @@
     var f = m.frame = document.createElement('iframe');
     f.title = m.name + ', ' + m.what.toLowerCase(); f.allow = 'autoplay; clipboard-write'; f.id = 'mc-' + m.id; f.setAttribute('role', 'tabpanel'); f.setAttribute('aria-labelledby', 'tab-' + m.id);
     f.addEventListener('load', function () {
-      var a = apiOf(m); if (!a) return;
+      var a = apiOf(m); trouble(m, !a); if (!a) return;
       a.onOtherMachine = function (name, text) {
         var o = find(name); if (!o || o === m) return false;
         show(o); ready(o, function () { var b = apiOf(o); if (b.saves) b.saves.importText(text); });
@@ -55,13 +55,23 @@
     f.src = '../app/solo/' + m.page + '?embed=1';
     stage.appendChild(f);
   }
+  // a machine whose files did not all arrive (a dropped connection): say so and offer another try, not an empty window
+  function trouble(m, yes) {
+    if (!yes) { if (m.note) { m.note.remove(); m.note = null; } return; }
+    if (m.note) return;
+    var n = m.note = document.createElement('p'), b = document.createElement('button');
+    n.className = 'mc-trouble'; n.setAttribute('role', 'alert'); n.textContent = 'The ' + m.name + ' did not load completely. '; n.hidden = m !== cur;
+    b.type = 'button'; b.textContent = 'Load it again';
+    b.addEventListener('click', function () { trouble(m, false); m.frame.contentWindow.location.reload(); });
+    n.appendChild(b); stage.appendChild(n);
+  }
   function show(m, o) {
     if (!m || m === cur) return;
     var was = cur, play = was ? playing(was) : false;
     cur = m;
     if (was) { rest(was); was.frame.hidden = true; }
     load(m); m.frame.hidden = false;
-    LIST.forEach(function (x) { x.tab.setAttribute('aria-selected', x === m ? 'true' : 'false'); x.tab.tabIndex = x === m ? 0 : -1; });
+    LIST.forEach(function (x) { if (x.note) x.note.hidden = x !== m; x.tab.setAttribute('aria-selected', x === m ? 'true' : 'false'); x.tab.tabIndex = x === m ? 0 : -1; });
     document.title = m.name + ' \u00b7 ReCut machines';
     put(LAST, m.id);
     if (location.hash !== '#' + m.id) { try { history.replaceState(null, '', '#' + m.id); } catch (e) { /* ignore */ } }

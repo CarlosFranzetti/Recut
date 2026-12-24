@@ -139,8 +139,16 @@ srv.listen(0, '127.0.0.1', async () => {
     await q.frameLocator('#mc-rc-909').locator('#rk-open').tap(); await wait(q, 300); if (SHOTS) await q.screenshot({ path: path.join(SHOTS, 'phone-fx.png') });
     await ph.close();
   };
+  // a script that does not arrive: the page says so, and its button loads the machine
+  const dropped = async () => {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage(); let n = 0;
+    await p.route('**/app/engine/host.js', rt => (n++ ? rt.continue() : rt.abort()));
+    await p.goto(base + '/machines/#rc-303'); await p.waitForSelector('.mc-trouble'); const t = await p.textContent('.mc-trouble');
+    await p.click('.mc-trouble button'); await p.waitForFunction(() => Machines.api() && Machines.api().rack); await wait(p, 300);
+    ok(/did not load/.test(t) && await p.locator('.mc-trouble').count() === 0, 'a machine that did not load says so, and its button loads it', t); await c.close();
+  };
   try {
-    await Promise.all([switching(), effects(), saves(), phone()]);
+    await Promise.all([switching(), effects(), saves(), phone(), dropped()]);
     ok(errs.length === 0, 'no page or console errors', errs.slice(0, 4)); ok(bad.length === 0, 'no failed request', bad.slice(0, 4));
   } catch (e) { ok(false, 'the check ran to its end', e.message.slice(0, 600)); }
   await browser.close(); srv.close();

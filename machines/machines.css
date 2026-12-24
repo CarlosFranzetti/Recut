@@ -27,3 +27,6 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; ove
   .mc-tab b i, .mc-tab span { display: none; }
 }
 .mc-tab b i { font-style: normal; }
+.mc-trouble { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0; padding: 14px 16px; background: #2a1d10; border-top: 1px solid #ffb347; }
+.mc-trouble[hidden] { display: none; }
+.mc-trouble button { font: inherit; font-weight: 700; min-height: 44px; margin-left: 8px; padding: 0 14px; color: #16060d; background: var(--brand); border: 0; border-radius: 6px; cursor: pointer; }

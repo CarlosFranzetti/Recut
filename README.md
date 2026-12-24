@@ -185,7 +185,7 @@ exit 0; where a check has grown since, its row has the newer count:
 | `synths-check` | 169 | `system-editor-check` | 145 |
 | `themes-browser-check` | 409 | `themes-check` | 46 |
 | `transcribe-check` | 117 | `views-check` | 188 |
-| `widgets-check` | 157 | `machines-check` | 67 |
+| `widgets-check` | 157 | `machines-check` | 68 |
 
 `themes-browser-check` failed one row in one earlier run the same day and has passed since; the cause is not known.
 
