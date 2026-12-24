@@ -6,7 +6,7 @@ The sampler plays audio files. A sampler track holds a program: a list of region
 
 ## Panel tour
 
-The sampler has no hardware-style panel. It has a face in the device window (`Faces.define('sampler')` in `app/ui/facedefs.js`): a hero drawing on top, and the controls below in sections. Drag a control to change it; double-click returns it to the value the song holds. Every edit is one undo step. Ranges are the engine's (`Synths.create(null, 'sampler').spec`).
+The sampler has no hardware-style panel. It has a face in the device window (`Faces.define('sampler')` in `app/ui/facedefs.js`): a hero drawing on top, and the controls below in sections. Drag a control to change it; double-click or double-tap returns it to its default (the value the song was opened with). Every edit is one undo step. Ranges are the engine's (`Synths.create(null, 'sampler').spec`).
 
 ### Hero and quick view
 

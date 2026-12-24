@@ -33,7 +33,7 @@ If you stop and wonder whether a track plays in the section, open **Sections**: 
 1. Go back to the **System Editor**. Press **+ track** and choose **Bass line synth (RC-303)**. A track named `RC-303` is added and its panel opens.
 2. On the panel, check that WRITE MODE shows STEP. Press CLEAR if you wish to start from an empty pattern.
 3. Click step key 1, then a note key (say the A key). Click step key 3 and press another note key; do the same for step keys 5 and 7. Click step key 5 and press ACCENT.
-4. Press **Play** in the toolbar. While it plays, move CUT OFF FREQ, RESONANCE, ENV MOD and DECAY on the panel. A knob moves with a vertical drag (Shift for fine steps); double-click returns it to the song's value.
+4. Press **Play** in the toolbar. While it plays, move CUT OFF FREQ, RESONANCE, ENV MOD and DECAY on the panel. A knob moves with a vertical drag (Shift for fine steps); double-click or double-tap returns it to its default (the value the song was opened with).
 5. To hear only the bass, press **S** on the `RC-303` row in the System Editor; press it again to release. Solo is for the session and is not saved.
 
 The 303's other controls (PITCH and TIME write modes, SLIDE, TIE) are in `machines/rc-303.md`.

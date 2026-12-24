@@ -201,7 +201,7 @@
   // ------------------------------------------------------------------ controls
   // What the song document holds for a parameter (track params, channel gain/pan, insert unit, sidechain, send return, master unit).
   function docValue(host, d, p) {
-    var doc = safe(function () { return host.document(); }, null), i, e, v;
+    var doc = safe(function () { return (typeof host.defaultDocument === 'function' && host.defaultDocument()) || host.document(); }, null), i, e, v;
     if (!doc) return undefined;
     function track() { var t = doc.tracks || []; for (i = 0; i < t.length; i++) if (t[i].name === d.track) return t[i]; return null; }
     function num(x) { return typeof x === 'number' ? x : undefined; }
@@ -263,7 +263,7 @@
       if (typeof host.setParam === 'function') safe(function () { host.setParam(path, v); });
     }
     var label = labelFor(R, p, item), size = R.density;
-    var song = (kind === 'num') ? docValue(host, R.device, p) : undefined;     // the song's own value, captured when the control is built
+    var song = (kind === 'num') ? docValue(host, R.device, p) : undefined;     // the value the song was opened with (Host.defaultDocument)
     if (wname === 'toggle') {
       c.w = widget('toggle')({ label: label, value: !!cur, size: size, onInput: function (v) { hold(); write(!!v); } });
     } else if (wname === 'flag') {

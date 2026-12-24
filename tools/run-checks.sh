@@ -18,6 +18,7 @@ for c in app/engine/selfcheck.js tools/*-check.js; do
   [ $e -ne 0 ] && failed=1
   echo "$e  $c  $(tail -n 1 "$out" | cut -c1-90)"
 done
+if [ $fast = 0 ]; then node tools/machines-check.js --resets > "$out" 2>&1; e=$?; [ $e -ne 0 ] && failed=1; echo "$e  tools/machines-check.js --resets  $(tail -n 1 "$out" | cut -c1-90)"; fi
 node tools/drums-score.js > "$out" 2>&1; echo "$?  tools/drums-score.js  $(tail -n 1 "$out" | cut -c1-90)  (exit 1 is its baseline)"
 rm -f "$out"
 exit $failed

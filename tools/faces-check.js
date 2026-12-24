@@ -251,16 +251,17 @@ devices.forEach(function (d) {
   if (pp) { fire(pp, 'click', {}); eq(holds.length, 1, 'a pingpong toggle holds its path'); }
   dl.dispose(); host.releaseAll();
 
-  // home: document value (kick.tune is in the song's kick params), not the spec default
-  var doc = host.document(), kt = doc.tracks.filter(function (t) { return t.name === 'kick'; })[0].params.tune;
+  // home: the value the song was opened with (kick.tune is in its kick params): not the spec default, and not the value an
+  // earlier change left in the document (the rows above moved it)
+  var doc = host.defaultDocument(), moved = host.document().tracks.filter(function (t) { return t.name === 'kick'; })[0].params.tune, kt = doc.tracks.filter(function (t) { return t.name === 'kick'; })[0].params.tune;
   host.transport.jump('intro');
   var f = Faces.render(byType.kick, 'face', host);
   var tune = all(f.el, function (x) { return x.getAttribute('aria-label') === 'tune'; })[0];
   host.setParam('kick.tune', 70); f.update();
   writes.length = 0;
   fire(tune, 'keydown', { key: 'Delete' });
-  check(writes.length === 1 && writes[0][0] === 'kick.tune' && writes[0][1] === kt, 'Delete returns kick.tune to the song value ' + kt + ' (spec default is ' + byType.kick.spec.tune.value + '): ' + JSON.stringify(writes));
-  host.setParam('kick.tune', kt); host.releaseAll();
+  check(writes.length === 1 && writes[0][0] === 'kick.tune' && writes[0][1] === kt, 'Delete returns kick.tune to the value the song was opened with, ' + kt + ' (changed since to ' + moved + ', spec default is ' + byType.kick.spec.tune.value + '): ' + JSON.stringify(writes));
+  host.setParam('kick.tune', moved); host.releaseAll();
   f.dispose();
   // a section's set value wins over the document value
   var st = Faces.render(byType.stab, 'face', host), cut = all(st.el, function (x) { return x.getAttribute('aria-label') === 'cutoff'; })[0];

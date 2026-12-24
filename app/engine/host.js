@@ -315,7 +315,13 @@
       ed = extendEditor(SongDoc.createEditor(doc));
       normalizeDocPrograms();
       progSeen = programsJson();
+      defaults = JSON.parse(JSON.stringify(doc));
     }
+    // the song as it was opened: what a knob goes back to (double-click, double-tap, Delete). host.document() cannot say, as
+    // setParam writes every change into it. setDefaults(doc): a page that puts a save back names its own starting song.
+    var defaults = null;
+    host.defaultDocument = function () { return defaults; };
+    host.setDefaults = function (d) { defaults = JSON.parse(JSON.stringify(d)); return host; };
     host.document = function () { return ed.doc; };
     host.editor = function () { return ed; };
     // o: {shell, base} for reloading the document's audio (base: the folder of the project file, for relative paths)

@@ -523,3 +523,11 @@ The entry above says `main` was fast-forwarded to the milestone. It was not: tha
 - Not done: Safari and Firefox; a listening test; a WAV export from the machine pages (not asked).
 
 - **After the first deployment:** the live `/machines/` answered and the RC-909 started in a headless browser; then Vercel's automatic bot challenge (403, `x-vercel-mitigated: challenge`) refused that browser's further requests, so the other machines were not played on the live site. It was not worked round. The project's firewall settings could not be read with the tools here (404). Because a machine whose files do not all arrive showed an empty window, the page now says so and has a "Load it again" button (machines-check 68).
+
+## 2026-12-24 14:13 EST (19:13 UTC): double-click or double-tap resets a knob or slider
+
+- The owner wrote: "Also double tapping or double clicking a knob or slider resets it to its default".
+- **A fault found under it:** the panels and faces took a control's reset value from the current document, and `Host.setParam` writes every change into that document, so after a pattern edit or a restored save a double-click could return a knob to the changed value. `Host.defaultDocument()` now holds the song as opened (`setDefaults` replaces it; `rack.js` names the page's own starting song when it puts a save back). A control with no value there goes to its spec default. One faces-check row had taken a changed value (61) for the song's (44) and is corrected.
+- Double-tap is read from the finger's own events, not from a `dblclick` the browser may not send: panel knobs and faders, the Main FX sliders, Drive.
+- **Measured** (`machines-check --resets`, each control moved to its end and reset, with a pattern edit between, again after a reload that restored the changed machine, and by touch at the iPhone 13 profile with `dblclick` blocked): RC-303 9, RC-D 28, RC-106 21, RC-808 28, RC-909 29 controls, none left behind. The drum machines' TEMPO had failed in the first run (its lookup was out of scope) and SHUFFLE shared the fault; both fixed.
+- Whole suite, each exit 0: selfcheck 565, faces 2706, panels 275, solo 245, machines 68 and 22, pages-audio 39, browser 56, themes-browser 409 and the rest as before.

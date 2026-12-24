@@ -82,7 +82,7 @@ Edits made with "this section only" fork a variant when other sections share it;
 
 A synth track is named after its model (RC-303, then RC-303_2 and so on).
 
-A device window has a head with a preset menu, a view switch **Panel**, **Editor**, **Controls**, **Info**, **Link**, a pin button and a close button (×). **Panel** is the instrument drawn after the hardware. **Editor** is the designed face. **Controls** lists every parameter as a plain control. The footer reads "V hide all · Esc close · Space play". On a panel, drag a knob up or down (Shift for fine steps), use the arrow keys on a focused knob (1 percent; Shift for finer), or double-click to return it to the song's value. Settings, under Views, "Open on", chooses whether a device window you have not opened before opens on the panel or on the controls.
+A device window has a head with a preset menu, a view switch **Panel**, **Editor**, **Controls**, **Info**, **Link**, a pin button and a close button (×). **Panel** is the instrument drawn after the hardware. **Editor** is the designed face. **Controls** lists every parameter as a plain control. The footer reads "V hide all · Esc close · Space play". On a panel, drag a knob up or down (Shift for fine steps), use the arrow keys on a focused knob (1 percent; Shift for finer), or double-click or double-tap to return it to its default (the value the song was opened with). Settings, under Views, "Open on", chooses whether a device window you have not opened before opens on the panel or on the controls.
 
 For what each machine's controls do, see the machine manuals in `machines/`.
 

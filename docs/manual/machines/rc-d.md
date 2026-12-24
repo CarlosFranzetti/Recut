@@ -6,7 +6,7 @@ The RC-D is a monophonic analogue-style synthesizer with three oscillators, a mi
 
 ## Panel tour
 
-The panel is one landscape page (1400 by 908 units) of five sections, the step sequencer and a keyboard bed. A knob is dragged up or down (Shift for fine steps); the arrow keys move a focused knob by 1 percent of its range, PageUp and PageDown by 10 percent, Home and End go to the ends; double-click or Delete returns it to the value the song holds. A readout shows the value while you adjust. Rockers are clicked. A dotted ring marks a control whose value is a by-ear guess (`basis: prior`). Every edit is one undo step. Dials are marked 0 to 10 unless a row says otherwise; the marks are the dial's numbers and the engine's rows use the same scale.
+The panel is one landscape page (1400 by 908 units) of five sections, the step sequencer and a keyboard bed. A knob is dragged up or down (Shift for fine steps); the arrow keys move a focused knob by 1 percent of its range, PageUp and PageDown by 10 percent, Home and End go to the ends; double-click, double-tap or Delete returns it to its default (the value the song was opened with). A readout shows the value while you adjust. Rockers are clicked. A dotted ring marks a control whose value is a by-ear guess (`basis: prior`). Every edit is one undo step. Dials are marked 0 to 10 unless a row says otherwise; the marks are the dial's numbers and the engine's rows use the same scale.
 
 ### Controllers
 

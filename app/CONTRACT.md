@@ -57,6 +57,7 @@ var host = Host.create();                 // no audio yet
 host.start()                              // creates the AudioContext on a gesture, builds the song; returns Promise
 host.loadDocument(doc)                    // (re)builds the sequencer from a SongDoc; keeps transport stopped
 host.document()                           // the current SongDoc (the editor's doc)
+host.defaultDocument()                    // the song as it was opened: what a knob's double-click goes back to; setDefaults(doc) replaces it
 host.editor()                             // SongDoc editor bound to the current document; after any edit call host.commit()
 host.commit()                             // applies the document to the running engine (rebuild or incremental), emits 'document'
 host.transport: { play(), pause(), stop(), toggle(), jump(sectionRef), loop(ref|null), rewind(), playing, pos() }

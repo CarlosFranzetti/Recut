@@ -220,7 +220,7 @@
       function show() { var t = p[5](params[name]); out.textContent = t; r.setAttribute('aria-valuetext', t); }
       r.value = String(toPos(params[name])); show();
       r.addEventListener('input', function () { params[name] = clamp(toVal(+r.value), lo, hi); show(); changed(type, name); });
-      row.addEventListener('dblclick', function (e) { e.preventDefault(); params[name] = UNITS[type].init[name]; r.value = String(toPos(params[name])); show(); changed(type, name); });
+      root.Solo.onDouble(row, function () { var d = UNITS[type].init[name]; if (params[name] === d && Math.abs(+r.value - toPos(d)) < 1e-9) return; params[name] = d; r.value = String(toPos(d)); show(); changed(type, name); });   // double-click or double-tap: the default
     }
     function build() {
       ui.units.textContent = ''; ui.chain.textContent = ''; ui.cards = {}; ui.chips = {};
@@ -290,6 +290,7 @@
     function put(song, fx) {                                      // onto the machine; it goes on playing if it was
       var was = !!host.transport.playing;
       host.loadDocument(song);
+      if (host.setDefaults) host.setDefaults(first);              // a knob resets to what the page came with, not to the save
       if (o.kick) host.mute(o.kick, true);
       setFx(fx);
       if (api.afterLoad) api.afterLoad(was);
@@ -372,7 +373,7 @@
     api.rack = { fx: function () { return clone(state); }, setFx: setFx, wire: wire, procs: function () { return procs; }, wired: function () { return !!wired; }, dock: dock, open: setOpen, toggle: toggleUnit, move: move };
     api.saves = { snapshot: snapshot, text: text, load: load, read: read, list: mine, save: save, importText: importText, startOver: startOver, fileName: fileName };
     // the document the page came with (the RC-909's changes when its recordings are found, before the first tap)
-    api.setFirst = function (d) { first = clone(d); };
+    api.setFirst = function (d) { first = clone(d); if (host.setDefaults) host.setDefaults(first); };
 
     var fxOpen = getStore('hv.solo.fxopen');
     build(); fill();

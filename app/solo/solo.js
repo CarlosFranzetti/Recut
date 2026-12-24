@@ -112,6 +112,20 @@
     return S;
   }
 
+  // double-click, or two quick taps with a finger (a browser need not send dblclick for touch): fn runs after the slider has
+  // taken the click itself, so its own value does not win
+  function onDouble(el, fn) {
+    var t0 = 0, x0 = 0, dx = 0;
+    function run() { setTimeout(fn, 0); setTimeout(fn, 60); }
+    el.addEventListener('dblclick', function (e) { if (e.preventDefault) e.preventDefault(); run(); });
+    el.addEventListener('pointerdown', function (e) { dx = e.clientX; });
+    el.addEventListener('pointerup', function (e) {
+      if (e.pointerType !== 'touch') return;
+      var t = Date.now(), still = Math.abs(e.clientX - dx) < 8;
+      if (still && t - t0 < 400 && Math.abs(e.clientX - x0) < 30) { t0 = 0; run(); } else { t0 = still ? t : 0; x0 = e.clientX; }
+    });
+  }
+
   // ---------------------------------------------------------------- the text dialog (copy as text / paste text)
   function dialog(o) {
     var back = h('div', { className: 'so-dlg-back', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title }, doc.body);
@@ -310,11 +324,15 @@
     if (S.slower) S.slower.addEventListener('click', function () { setBpm(host.bpm() - 1); });
     if (S.faster) S.faster.addEventListener('click', function () { setBpm(host.bpm() + 1); });
     if (S.drum && kick) S.drum.addEventListener('click', function () { var m = !!host.getParam(kick + '.mute'); host.mute(kick, !m); paintBar(); });
-    if (S.drive && o.drive) S.drive.addEventListener('input', function () {
+    function setDrive() {
       var v = +S.drive.value;
       host.bypass('track:' + dev + ':drive', v <= 0);
       if (v > 0) host.setParam(dev + '.drive.drive', v);
-    });
+    }
+    if (S.drive && o.drive) {
+      S.drive.addEventListener('input', setDrive);
+      onDouble(S.drive, function () { if (+S.drive.value !== 0) { S.drive.value = '0'; setDrive(); } });
+    }
     function undo(redo) {
       var ed = host.editor();
       if (redo ? ed.redo() : ed.undo()) { host.commit(); if (host.transport.playing) host.transport.loop(loopRef()); }
@@ -705,5 +723,5 @@
 
   // inside the machines page (/machines/): that page has the logo and the machine's name, so this one leaves them out
   try { if (doc.documentElement && /[?&]embed=1/.test(String(root.location && root.location.search))) doc.documentElement.setAttribute('data-embed', 'true'); } catch (e) { /* ignore */ }
-  root.Solo = { boot: boot, parse: parse, note: noteOf, dialog: dialog, version: 1 };
+  root.Solo = { boot: boot, parse: parse, note: noteOf, dialog: dialog, onDouble: onDouble, version: 1 };
 })();

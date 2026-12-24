@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* tools/machines-check.js: the machines page (/machines/) and what app/solo/rack.js adds to every instrument page (the Main FX
  * dock, the saves, export and import), in headless Chromium.
+ *   node tools/machines-check.js --resets [303,808]   only the double-click and double-tap of every knob and slider (run both)
  *   node tools/machines-check.js [--shots <dir>]      prints one line per row, "OK: N checks passed" and exits 0, or exits 1
  * Sound is read as numbers from an analyser in front of each page's output; nobody listens to anything here. */
 'use strict';
@@ -139,6 +140,43 @@ srv.listen(0, '127.0.0.1', async () => {
     await q.frameLocator('#mc-rc-909').locator('#rk-open').tap(); await wait(q, 300); if (SHOTS) await q.screenshot({ path: path.join(SHOTS, 'phone-fx.png') });
     await ph.close();
   };
+  // every knob and slider: moved, then double-clicked (desk) or double-tapped (phone), it is back at the page's default, also
+  // after an edit to the pattern and after a visit that brought a changed machine back
+  // knobs are followed by their names (two of one name: by order), since a drum machine's trim knobs belong to the voice in hand;
+  // the RC-808's INSTRUMENT SELECT is a voice picker, not a setting, and is left out
+  const VALS = () => { const seen = {}, out = {}; for (const e of document.querySelectorAll('#so-panel [role=slider]')) { if (e.getAttribute('aria-disabled') === 'true' || !e.getBoundingClientRect().width || /instrument select/i.test(e.getAttribute('aria-label'))) continue; const l = e.getAttribute('aria-label'), k = l + '#' + (seen[l] = (seen[l] || 0) + 1); e.setAttribute('data-k', k); out[k] = [+e.getAttribute('aria-valuenow'), +e.getAttribute('aria-valuemax')]; } return out; };
+  const K1 = (p, k) => p.locator('#so-panel [data-k=' + JSON.stringify(k) + ']');
+  const near = (a, b) => Math.abs(a - b) <= 1e-3 * Math.max(1, Math.abs(b));
+  const resets = async (id, page, name) => {
+    const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } }), p = hook(await ctx.newPage()), W = 'window.' + IDS.find(x => x[0] === id)[1];
+    const open = async () => { await p.click('#so-start'); await p.waitForFunction(w => eval(w).started(), W); await p.click('#so-play'); await wait(p, 300); };
+    await p.goto(base + '/app/solo/' + page + '.html'); await open();
+    const was = await p.evaluate(VALS), keys = Object.keys(was).sort((a, b) => /trim|DRIVE|SHIFT/i.test(b) - /trim|DRIVE|SHIFT/i.test(a));
+    const move = async k => { await K1(p, k).focus(); await p.keyboard.press(near(was[k][0], was[k][1]) ? 'Home' : 'End'); };
+    const edit = () => p.evaluate(w => { const h = eval(w).host(), t = h.document().tracks[0], e = h.editor(); e.group(x => { x.setStep(t.name, 'A', 7, Math.random() < 0.5 ? null : t.kind === 'drum' ? { vel: 1 } : { note: 50, vel: 1, len: 1 }); return true; }); h.commit(); }, W);
+    const dbl = async k => { const b = await K1(p, k).boundingBox(); await p.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2); };
+    let moved = 0, seen = 0; const left = [];
+    for (const k of keys) { let v = await p.evaluate(VALS); if (!v[k]) continue; seen++; await move(k); await edit(); await wait(p, 40); v = await p.evaluate(VALS); if (!near(v[k][0], was[k][0])) moved++; await dbl(k); await wait(p, 30); v = await p.evaluate(VALS); if (v[k] && !near(v[k][0], was[k][0])) left.push(k); }
+    ok(keys.length > 5 && seen >= keys.length * 0.7 && moved === seen && !left.length, name + ': a double-click puts every knob and slider back to its default, after a pattern edit too', moved + ' of ' + seen + ' moved, ' + keys.length + ' on the page' + ', not back: ' + (left.join(', ') || 'none'));
+    let v = await p.evaluate(VALS); for (const k of keys) if (v[k]) { await move(k); }
+    await wait(p, 900); await p.reload(); await open(); v = await p.evaluate(VALS); const ch = keys.filter(k => v[k] && !near(v[k][0], was[k][0])), still = [];
+    for (const k of ch) { v = await p.evaluate(VALS); if (!v[k]) continue; await dbl(k); await wait(p, 30); v = await p.evaluate(VALS); if (v[k] && !near(v[k][0], was[k][0])) still.push(k); }
+    ok(ch.length > 5 && !still.length, name + ': the same after a visit that brought the changed machine back', ch.length + ' came back changed, not reset: ' + (still.join(', ') || 'none'));
+    if (await p.getAttribute('#rk-open', 'aria-expanded') !== 'true') await p.click('#rk-open'); const r = p.locator('.rk-ctl input[type=range]'), m = await r.count(), f0 = await r.evaluateAll(a => a.map(x => x.value)); let bad = 0;
+    for (let i = 0; i < m; i++) { await r.nth(i).focus(); await p.keyboard.press('End'); const b = await r.nth(i).boundingBox(); await p.mouse.dblclick(b.x + 8, b.y + b.height / 2); await wait(p, 90); if (await r.nth(i).inputValue() !== f0[i]) bad++; }
+    const dr = p.locator('#so-drive'); if (await dr.count()) { const b = await dr.boundingBox(); await p.mouse.click(b.x + b.width - 6, b.y + b.height / 2); const up = +(await dr.inputValue()); await wait(p, 600); await p.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2); await wait(p, 120); if (!(up > 0.5 && +(await dr.inputValue()) === 0)) bad++; }
+    ok(m === 13 && !bad, name + ': so does every Main FX slider' + (await dr.count() ? ' and Drive' : ''), m + ' sliders, ' + bad + ' not back'); await ctx.close();
+    // the phone: two taps of a finger, with the browser's own dblclick taken away (some send none)
+    const ph = await browser.newContext(Object.assign({}, pw.devices['iPhone 13'], { defaultBrowserType: undefined })), q = hook(await ph.newPage());
+    await q.addInitScript(() => window.addEventListener('dblclick', e => e.stopImmediatePropagation(), true));
+    await q.goto(base + '/app/solo/' + page + '.html'); await q.tap('#so-start'); await q.waitForFunction(w => eval(w).started(), W); await q.tap('#so-play'); await wait(q, 300);
+    const q0 = await q.evaluate(VALS), qk = Object.keys(q0), stuck = [];
+    for (const k of qk) { let v = await q.evaluate(VALS); if (!v[k]) continue; await K1(q, k).focus(); await q.keyboard.press(near(q0[k][0], q0[k][1]) ? 'Home' : 'End'); await K1(q, k).evaluate(e => e.scrollIntoView({ block: 'center' })); const b = await K1(q, k).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await q.touchscreen.tap(x, y); await q.touchscreen.tap(x, y); v = await q.evaluate(VALS); if (v[k] && !near(v[k][0], q0[k][0])) stuck.push(k); }
+    await q.tap('#rk-open'); const fx = q.locator('.rk-ctl input[type=range]'), v0 = await fx.nth(0).inputValue(); await fx.nth(0).focus(); await q.keyboard.press('End'); const vb = await fx.nth(0).boundingBox(); await q.touchscreen.tap(vb.x + 10, vb.y + vb.height / 2); await q.touchscreen.tap(vb.x + 10, vb.y + vb.height / 2); await wait(q, 150);
+    ok(qk.length > 3 && !stuck.length && await fx.nth(0).inputValue() === v0, name + ', phone: a double-tap does the same', qk.length + ' knobs and sliders, not back: ' + (stuck.join(', ') || 'none')); await ph.close();
+  };
+  const allResets = async () => { const only = argv[argv.indexOf('--resets') + 1]; for (const x of [['rc-303', '303', 'RC-303'], ['rc-d', 'd', 'RC-D'], ['rc-106', '106', 'RC-106'], ['rc-808', '808', 'RC-808'], ['rc-909', '909', 'RC-909']]) if (!only || only.split(',').indexOf(x[1]) >= 0) await resets(...x); };
+  const RESETS = argv.indexOf('--resets') >= 0;                  // the knobs alone (the rest of this file does not run then)
   // a script that does not arrive: the page says so, and its button loads the machine
   const dropped = async () => {
     const c = await browser.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage(); let n = 0;
@@ -148,7 +186,7 @@ srv.listen(0, '127.0.0.1', async () => {
     ok(/did not load/.test(t) && await p.locator('.mc-trouble').count() === 0, 'a machine that did not load says so, and its button loads it', t); await c.close();
   };
   try {
-    await Promise.all([switching(), effects(), saves(), phone(), dropped()]);
+    if (RESETS) await allResets(); else await Promise.all([switching(), effects(), saves(), phone(), dropped()]);
     ok(errs.length === 0, 'no page or console errors', errs.slice(0, 4)); ok(bad.length === 0, 'no failed request', bad.slice(0, 4));
   } catch (e) { ok(false, 'the check ran to its end', e.message.slice(0, 600)); }
   await browser.close(); srv.close();

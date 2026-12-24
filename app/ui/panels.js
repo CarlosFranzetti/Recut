@@ -146,10 +146,12 @@
       };
     }
 
-    // the song document's value of an instrument param (the double-click home after the section's set)
+    // the song as it was opened (Host.defaultDocument; a host without it: the song now), and its value of an instrument
+    // param: what a double-click or double-tap goes back to, after the section's set
+    function homeDoc() { return safe(function () { return (isFn(host.defaultDocument) && host.defaultDocument()) || host.document(); }, null); }
     function docValue(dev, p) {
       if (!dev || !isFn(host.document)) return undefined;
-      var tr = findTrack(safe(function () { return host.document(); }, null), dev.track);
+      var tr = findTrack(homeDoc(), dev.track);
       var v = tr && tr.params ? tr.params[p] : undefined;
       return isNum(v) ? v : undefined;
     }
@@ -295,6 +297,14 @@
         if (!dy) return;
         c.raw = clamp(c.raw + dy / DRAG_PX * (e.shiftKey ? FINE : 1), 0, 1);
         setPos(c.raw);
+      });
+      // two quick taps with a finger reset too: a browser need not send dblclick for touch (a second reset changes nothing)
+      var tapT = 0, tapY = 0, downY = 0;
+      listen(g, 'pointerdown', function (e) { downY = e.clientY; });
+      listen(g, 'pointerup', function (e) {
+        if (c.disabled || e.pointerType !== 'touch') return;
+        var t = Date.now(), still = Math.abs(e.clientY - downY) < 8;
+        if (still && t - tapT < 400 && Math.abs(e.clientY - tapY) < 24) { tapT = 0; goHome(); } else { tapT = still ? t : 0; tapY = e.clientY; }
       });
       function up() {
         if (!c.dragging) return;
@@ -592,7 +602,7 @@
         get: function () { var b = safe(function () { return host.getParam('bpm'); }, undefined); if (!isNum(b)) b = safe(function () { return host.bpm(); }, 120); return b; },
         set: isFn(host.setParam) ? function (v) { host.setParam('bpm', Math.round(v * 10) / 10); } : null,
         hold: isFn(host.hold) ? function () { host.hold('bpm'); } : null,
-        home: safe(function () { var d = host.document(); return d && isNum(d.bpm) ? d.bpm : undefined; }, undefined) };
+        home: safe(function () { var d = homeDoc(); return d && isNum(d.bpm) ? d.bpm : undefined; }, undefined) };
     }
     function transportToggle() {
       var tr = host.transport || {};
@@ -717,7 +727,7 @@
       },
       voice: voice, knob: knob, control: control, button: button, slide: slide, addVoice: addVoice,
       choice: choice, toggle: toggle, radio: radio, fader: fader, pval: pval, pwrite: pwrite, options: optionsOf,
-      tempoValue: tempoValue, transportToggle: transportToggle, canTransport: canTransport, playStep: playStep,
+      homeDoc: homeDoc, tempoValue: tempoValue, transportToggle: transportToggle, canTransport: canTransport, playStep: playStep,
       stepView: stepView, editStep: editStep, editCell: editCell, editCells: editCells, canEdit: function () { return canEdit(host); },
       listen: listen, onUpdate: function (fn) { updaters.push(fn); }, onDispose: function (fn) { disposers.push(fn); },
       refresh: refreshDevices, place: place
@@ -1059,7 +1069,7 @@
         get: function () { var s = safe(function () { return host.getParam('swing'); }, undefined); return isNum(s) ? s : 0; },
         set: isFn(host.setParam) ? function (v) { host.setParam('swing', Math.round(v * 100) / 100); } : null,
         hold: isFn(host.hold) ? function () { host.hold('swing'); } : null,
-        home: safe(function () { var d = host.document(); return d && isNum(d.swing) ? d.swing : 0; }, 0) };
+        home: safe(function () { var d = P.homeDoc(); return d && isNum(d.swing) ? d.swing : 0; }, 0) };
     };
 
     api.update = function () {
@@ -1106,7 +1116,7 @@
         get: function () { var b = safe(function () { return host.getParam('bpm'); }, undefined); if (!isNum(b)) b = safe(function () { return host.bpm(); }, 120); return b; },
         set: isFn(host.setParam) ? function (v) { host.setParam('bpm', Math.round(v * 10) / 10); } : null,
         hold: isFn(host.hold) ? function () { host.hold('bpm'); } : null,
-        home: safe(function () { var d = host.document(); return d && isNum(d.bpm) ? d.bpm : undefined; }, undefined) };
+        home: safe(function () { var d = P.homeDoc(); return d && isNum(d.bpm) ? d.bpm : undefined; }, undefined) };
     };
     return api;
   }
@@ -1487,7 +1497,7 @@
         slots: { x: 236, y: 668, w: 52, h: 34, gap: 6 }, modes: { x: 40, y: 668, w: 46, h: 34, gap: 6 },
         tools: [{ x: 724, y: 668, w: 140, h: 34 }, { x: 876, y: 668, w: 140, h: 34 }, { x: 1028, y: 668, w: 144, h: 34 }] });
       P.el('rect', { x: 236, y: 712, width: 936, height: 18, rx: 2, fill: '#2a2a2a' }, low);
-      P.text(low, 248, 725, 'click a key: step on / off   ·   shift-click: accent   ·   AC on the select: the keys set accents   ·   double-click a knob: song value', { 'text-anchor': 'start', fill: '#e8e5dc', 'font-size': 10 });
+      P.text(low, 248, 725, 'click a key: step on / off   ·   shift-click: accent   ·   AC on the select: the keys set accents   ·   double-click a knob: default', { 'text-anchor': 'start', fill: '#e8e5dc', 'font-size': 10 });
 
       M.buildTrimsInto(trimLayer);
 
@@ -1924,7 +1934,7 @@
         tools: [{ x: 680, y: 636, w: 150, h: 32 }, { x: 840, y: 636, w: 150, h: 32 }, { x: 1000, y: 636, w: 170, h: 32 }] });
       P.text(low, 105, 630, 'VARIATION', { fill: '#ece6d4', 'font-size': 9, 'font-weight': 700, 'letter-spacing': 1 });
       P.el('rect', { x: 200, y: 680, width: 970, height: 18, rx: 2, fill: '#2e2e30' }, low);
-      P.text(low, 212, 693, 'click a key: step on / off   ·   shift-click: accent   ·   AC: the keys set accents   ·   double-click a knob: song value', { 'text-anchor': 'start', fill: '#ece6d4', 'font-size': 10 });
+      P.text(low, 212, 693, 'click a key: step on / off   ·   shift-click: accent   ·   AC: the keys set accents   ·   double-click a knob: default', { 'text-anchor': 'start', fill: '#ece6d4', 'font-size': 10 });
 
       var sig = '';
       function paint() {

@@ -86,6 +86,7 @@ time.
 
 - **Main FX**, at the foot of the window: a compressor, a delay and a reverb. Switch each on or off, move it earlier or
   later in the chain with the arrows, fold it to its title, or close the whole strip to one line.
+- **Double-click or double-tap** a knob or a slider to put it back to its default.
 - **Save** keeps a machine (every pattern, its sound, the tempo and the Main FX) in your browser. **Export** downloads the
   same as a file, `<name>.rc-909.recut.json`, and **Import** loads one, or drop the file on the page. What you were doing
   also comes back at your next visit; **Manage** deletes saves and has **Start over**.
