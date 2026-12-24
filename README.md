@@ -167,7 +167,7 @@ the separation check. Run checks directly and read the exit code: a pipe into `t
 unfinished and needs about 4 GB: do not run it.
 
 Counts from the coordinator's run of the whole suite on 10 December 2026 (evening), on a quiet copy of the tree, all
-exit 0:
+exit 0; where a check has grown since, its row has the newer count:
 
 | Check | Count | Check | Count |
 |---|---|---|---|
@@ -175,7 +175,7 @@ exit 0:
 | `analysis-check` | 26 | `classics-check` | 198 |
 | `drums-check` | 382 | `export-check` | 66 |
 | `faces-check` | 2706 | `fx-check` | 175 |
-| `import-view-check` | 137 | `importer-check` | 41 |
+| `import-view-check` | 137 | `importer-check` | 50 |
 | `info-check` | 266 | `pages-audio-check` | 39 |
 | `panels-check` | 275 | `presets-check` | 1909 |
 | `processors-check` | 92 | `sampled909-check` | 116 |
