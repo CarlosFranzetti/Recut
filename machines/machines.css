@@ -1,0 +1,29 @@
+/* The machines page (/machines/): one bar that picks the machine; the machine fills the rest of the window. */
+:root { --bg: #111114; --bar: #0b0b10; --fg: #ecebe6; --dim: #9a9aa4; --line: #34343c; --brand: #ff5fa2; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.mc-top { flex: none; display: flex; align-items: center; gap: 20px; padding: env(safe-area-inset-top) 12px 0; background: var(--bar); border-bottom: 1px solid var(--line); }
+.mc-logo { line-height: 0; padding: 10px 0; }
+.mc-logo img { height: 24px; width: auto; display: block; }
+.mc-h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.mc-tabs { display: flex; align-self: stretch; min-width: 0; }
+.mc-tab { font: inherit; color: var(--dim); background: none; border: 0; border-bottom: 3px solid transparent; border-top: 3px solid transparent; padding: 4px 16px; min-height: 52px; cursor: pointer; text-align: left; touch-action: manipulation; }
+.mc-tab b { display: block; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.mc-tab span { display: block; font-size: 12px; }
+.mc-tab:hover { color: var(--fg); }
+.mc-tab[aria-selected=true] { color: var(--fg); border-bottom-color: var(--brand); }
+.mc-tab:focus-visible, .mc-logo:focus-visible { outline: 2px solid #6fc3ff; outline-offset: -3px; }
+.mc-stage { flex: 1 1 auto; min-height: 0; position: relative; }
+.mc-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+.mc-stage iframe[hidden] { display: none; }
+.mc-note { padding: 16px; }
+@media (max-width: 719px) {
+  .mc-top { gap: 8px; padding-left: 8px; padding-right: 4px; }
+  .mc-logo img { height: 17px; }
+  .mc-tabs { flex: 1 1 auto; justify-content: space-between; }
+  .mc-tab { padding: 4px 6px; min-width: 44px; min-height: 48px; text-align: center; }
+  .mc-tab b { font-size: 14px; }
+  .mc-tab b i, .mc-tab span { display: none; }
+}
+.mc-tab b i { font-style: normal; }

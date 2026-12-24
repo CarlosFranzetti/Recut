@@ -1724,7 +1724,7 @@
     var C = o.C, g = P.g(parent, { 'class': 'pn-source', role: 'radiogroup', 'aria-label': 'Voice source of the kit' }), btn = {}, i;
     var L = o.portrait
       ? { by: o.y, bh: 40, size: 14, ws: [104, 116, 84], load: 192, gap: 4, lines: [o.y + 57, o.y + 73, o.y + 88, o.y + 103], fs: [13, 11.5, 11.5, 11.5], wrap: 82 }
-      : { by: o.y, bh: 26, size: 11, ws: [62, 72, 50], load: 92, gap: 4, lines: [o.y + 12, o.y + 26, o.y + 48, o.y + 60], fs: [10.5, 10.5, 10, 10], wrap: 140 };
+      : { by: o.y, bh: 26, size: 11, ws: [62, 72, 50], load: 92, gap: 4, lines: [o.y + 12, o.y + 26, o.y + 41, o.y + 54], fs: [10.5, 10.5, 10, 10], wrap: 140 };
     var x = o.x;
     SOURCES.forEach(function (s, k) {
       btn[s] = P.button(g, { x: x, y: L.by, w: L.ws[k], h: L.bh, rx: 3, label: s, size: L.size, fill: C.btn, ink: C.btnInk, stroke: C.edge,
@@ -1827,8 +1827,8 @@
       P.el('rect', { x: 10, y: 10, width: 1180, height: 410, rx: 6, fill: C.face, stroke: C.faceEdge, 'stroke-width': 2 }, svg);
       // model name top left (plain), wordmark top right
       P.text(svg, 40, 56, 'RC-909', { 'text-anchor': 'start', fill: C.ink, 'font-size': 34, 'font-weight': 800, 'letter-spacing': 1, 'font-style': 'italic' });
-      P.el('rect', { x: 210, y: 36, width: 180, height: 6, fill: C.orange }, svg);
-      P.el('rect', { x: 210, y: 46, width: 180, height: 2, fill: C.orange }, svg);
+      P.el('rect', { x: 210, y: 28, width: 180, height: 6, fill: C.orange }, svg);
+      P.el('rect', { x: 210, y: 38, width: 180, height: 2, fill: C.orange }, svg);
       sourceBlock(P, source909(P), svg, { portrait: false, x: 410, y: 14, w: 540, C: P909 });
       P.brand(svg, 1160, 54, { anchor: 'end', fill: '#d9407e', ink: '#1c1c1c', size: 22 });
 

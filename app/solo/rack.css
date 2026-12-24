@@ -1,0 +1,63 @@
+/* ReCut instrument pages: the Main FX dock, the saves, and the page inside the machines page (rack.js, /machines/). */
+.rk-saves { flex-wrap: wrap; }
+.rk-saves .so-select { max-width: 150px; }
+.rk-msg { color: #8fe08f; font-size: 12px; max-width: 340px; }
+.rk-msg[data-kind=bad] { color: #ffb347; }
+
+/* the patch and pattern menus stand behind their Presets button on a desk too: the bar keeps one Save */
+html .so-presets-toggle { display: inline-block; }
+html .so-presets-toggle[aria-expanded=true] { background: var(--on); border-color: var(--on); color: #1a0d04; }
+html .so-presets-body { display: none; }
+html .so-presets[data-open] .so-presets-body { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; order: 9; }
+
+.rk-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #17171c; border-top: 1px solid var(--line); padding: 0 12px env(safe-area-inset-bottom); }
+.rk-head { display: flex; align-items: center; gap: 6px 14px; min-height: 48px; flex-wrap: wrap; }
+.rk-title, .rk-name { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--fg); touch-action: manipulation; }
+.rk-title { font-size: 14px; padding-right: 6px; }
+.rk-caret { width: 0; height: 0; border: 5px solid transparent; border-left-color: var(--dim); border-right-width: 0; transition: transform .12s; }
+[aria-expanded=true] > .rk-caret { transform: rotate(90deg); }
+.rk-chain { display: flex; align-items: center; gap: 6px; }
+.rk-end { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--dim); }
+.rk-arrow { color: var(--dim); font-size: 12px; }
+.rk-chip, .rk-on, .rk-move { font: inherit; font-weight: 700; font-size: 12px; color: var(--fg); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; min-height: 34px; padding: 0 12px; cursor: pointer; touch-action: manipulation; }
+.rk-chip[aria-pressed=true], .rk-on[aria-pressed=true] { background: var(--on); border-color: var(--on); color: #1a0d04; }
+.rk-units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: 12px; align-items: start; }
+.rk-card { border: 1px solid var(--line); border-radius: 8px; background: #1d1d23; padding: 0 10px; min-width: 0; }
+.rk-card[data-on=true] { border-color: var(--on); }
+.rk-cardhead { display: flex; align-items: center; gap: 8px; min-height: 46px; }
+.rk-cardhead .rk-name { flex: 1 1 auto; }
+.rk-on { min-width: 46px; padding: 0 8px; }
+.rk-move { min-width: 34px; padding: 0; }
+.rk-move:disabled { opacity: .35; cursor: default; }
+.rk-body { padding-bottom: 8px; }
+.rk-ctl { display: grid; grid-template-columns: 72px minmax(0, 1fr) 62px; align-items: center; gap: 8px; min-height: 28px; font-size: 12px; }
+.rk-lab { color: var(--dim); }
+.rk-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rk-ctl input[type=range] { width: 100%; min-width: 0; height: 26px; margin: 0; accent-color: var(--on); touch-action: pan-y; }
+.rk-ctl input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--on); }
+.rk-sel { grid-column: 2 / 4; font: inherit; font-size: 12px; min-height: 28px; color: var(--fg); background: #18181e; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+.rk-live { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.rk-dock :focus-visible { outline: 2px solid #6fc3ff; outline-offset: 2px; }
+
+@media (max-width: 719px) {
+  .rk-saves { flex: 1 1 100%; }
+  .rk-saves .so-select { flex: 1 1 100%; max-width: none; }
+  .rk-saves .so-btn { flex: 1 1 0; padding: 0 6px; }
+  .rk-units { grid-template-columns: minmax(0, 1fr); max-height: 52vh; overflow-y: auto; }
+  .rk-title { font-size: 13px; }
+  .rk-head { gap: 0 10px; }
+  .rk-chain { gap: 4px; }
+  .rk-end { display: none; }
+  .rk-chain > .rk-arrow:nth-child(2), .rk-chain > .rk-arrow:nth-last-child(2) { display: none; }
+  .rk-chip { min-height: 40px; padding: 0 9px; }
+  .rk-ctl { min-height: 40px; }
+  .rk-ctl input[type=range] { height: 38px; }
+  .rk-sel { min-height: 40px; font-size: 16px; }
+  .rk-on, .rk-move { min-height: 40px; min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .rk-caret { transition: none; } }
+
+/* inside /machines/: that page carries the logo, the name and the switch, so the panel gets the room */
+[data-embed] .so-head { display: none; }
+[data-embed] .so-state:not([data-kind=fault]) { display: none; }
+[data-embed] .so-engine { display: none; }

@@ -9,6 +9,7 @@ Written by F1 (Operator Crew), 8 December 2026 ET. Vercel's documentation was re
 A static site, no build step. The repository root is the site root.
 
 - `index.html` (root): a page that sends a visitor to the app and links the five instrument pages.
+- `machines/`: the machines page, at `/machines/` (`vercel.json` sends `/machines` there): the five instruments, one at a time.
 - `app/` : the app (`app/index.html`), its `engine/`, `ui/`, `analysis/`, and the five instrument pages `app/solo/303.html`, `d.html`, `106.html`, `808.html`, `909.html`.
 - `app/assets/`: the logo files (`brand/`), `manifest.json` and the Rob Roy TR-909 sample set (`tr909-robroy/`, 160 WAV files and its text file, about 5 MB with the rest of `assets`). Vercel serves them under the header rules below.
 - `THIRD_PARTY.md`, `LICENSE`, `app/package.json`: the Settings page of the app reads `../THIRD_PARTY.md` and `package.json`.

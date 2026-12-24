@@ -236,7 +236,7 @@ if (gD.sb.Presets) {
   ok(JSON.stringify(cellsOf(hD, 'modeld')) === cellsSaved, 'RC-D: choosing the stored pattern loads it back (one undo entry)');
   btnIn(patMenu, 'Copy as text').fire('click');
   var dl2 = dlg(), txt = dl2.find(function (n) { return n.tagName === 'TEXTAREA'; })[0].value;
-  ok(/"format":"pattern"/.test(txt) && /Downloads are blocked/.test(dl2.textContent), 'RC-D: Copy as text shows the pattern as JSON text and says why (' + txt.length + ' chars)');
+  ok(/"format":"pattern"/.test(txt) && /load it again with Paste text/.test(dl2.textContent), 'RC-D: Copy as text shows the pattern as JSON text and says why (' + txt.length + ' chars)');
   btnIn(dl2, 'Close').fire('click');
   kD(/^Clear the whole pattern/).fire('click', {});
   btnIn(patMenu, 'Paste text').fire('click');

@@ -104,6 +104,9 @@
       var typeOf = defaultTypeOf(m);
       if (!KIT.some(function (t) { return typeOf(t) !== t; })) return r;
       // before audio only: once the owner has tapped start, the kit is theirs to switch on the panel
+      // a session brought back from the last visit (rack.js) keeps its own sources; Start over gets these
+      if (api.setFirst) api.setFirst(root.SongDoc.load(song(typeOf)));
+      if (api.restored) return r;
       if (!(typeof host.started === 'function' && host.started()) && !api.started()) host.loadDocument(song(typeOf));
       return r;
     }, function () { return null; });

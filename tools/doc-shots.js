@@ -132,11 +132,18 @@ shot('app-import-report', A, APP, 1, async function (p) { await app(p); await im
 
 // ---- the instrument pages -----------------------------------------------------------------------------------------
 async function solo(p, n) { await p.goto(base + '/app/solo/' + n + '.html'); await p.waitForTimeout(1500); await p.click('button:has-text("Tap to start")'); await p.waitForTimeout(1600); }
-[['106', [1222, 612], 4956], ['303', [1026, 608], 4074], ['808', [1046, 664], 3216], ['909', [1106, 664], 3729], ['d', [936, 608], 5547]].forEach(function (m) {
+[['106', [1152, 577], 5247], ['303', [1054, 625], 4365], ['808', [992, 629], 3507], ['909', [1046, 629], 4020], ['d', [882, 573], 5838]].forEach(function (m) {
   var n = m[0];
   shot('panel-' + n, m[1], SOLO, 1, async function (p) { await solo(p, n); return p.locator('#so-panel .pn-root > svg').first(); });
   shot('solo-' + n + '-desktop', [1280, 816], SOLO, 1, async function (p) { await solo(p, n); });
   shot('solo-' + n + '-phone', [1170, m[2]], { width: 390, height: 844 }, 3, async function (p) { await solo(p, n); return 'full'; });
+});
+
+// ---- the machines page: the RC-909 in front, Main FX open, the delay and the reverb on
+shot('machines', [1440, 900], { width: 1440, height: 900 }, 1, async function (p) {
+  await p.goto(base + '/machines/#rc-909'); var f = p.frameLocator('#mc-rc-909'); await f.locator('#so-start').click(); await p.waitForTimeout(1500);
+  if (await f.locator('#rk-open').getAttribute('aria-expanded') !== 'true') await f.locator('#rk-open').click();
+  await f.locator('button[aria-label="Delay on or off"]').first().click(); await f.locator('button[aria-label="Reverb on or off"]').first().click(); await p.waitForTimeout(900);
 });
 
 // ---- the archived studio --------------------------------------------------------------------------------------------

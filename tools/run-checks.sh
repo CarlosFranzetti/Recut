@@ -11,7 +11,7 @@ for c in app/engine/selfcheck.js tools/*-check.js; do
   case "$c" in
     tools/fit-check.js) echo "-- $c  not run (unfinished, heavy)"; continue ;;
     tools/separate-check.js) if [ -z "$RECUT_PYTHON" ]; then echo "-- $c  skipped (set RECUT_PYTHON to a Python with numpy and scipy)"; continue; fi ;;
-    tools/browser-check.js|tools/export-check.js|tools/importer-check.js|tools/themes-browser-check.js|tools/pages-audio-check.js|tools/site-check.js) if [ $fast = 1 ]; then echo "-- $c  skipped (--fast)"; continue; fi ;;
+    tools/browser-check.js|tools/export-check.js|tools/importer-check.js|tools/themes-browser-check.js|tools/pages-audio-check.js|tools/machines-check.js|tools/site-check.js) if [ $fast = 1 ]; then echo "-- $c  skipped (--fast)"; continue; fi ;;
   esac
   arg=""; [ "$c" = "tools/fx-check.js" ] && [ $fast = 1 ] && arg="--quick"   # fx-check's render rows open headless Chromium
   node "$c" $arg > "$out" 2>&1; e=$?

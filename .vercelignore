@@ -1,5 +1,5 @@
 # What is NOT uploaded to Vercel. The hosted site is the root page and site/ (the demo's pages, pictures and video),
-# the app (app/), the five instrument pages (app/solo/), docs/manual/ (the Info button reads it), favicon.ico,
+# the machines page (machines/), the app (app/), the five instrument pages (app/solo/), docs/manual/ (the Info button reads it), favicon.ico,
 # the THIRD_PARTY.md and LICENSE that Settings and the credits page read, and hosted/separate.json.
 # Patterns follow .gitignore syntax; a leading / anchors to the repository root.
 

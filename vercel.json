@@ -5,7 +5,8 @@
   "installCommand": null,
   "outputDirectory": ".",
   "redirects": [
-    { "source": "/app", "destination": "/app/", "permanent": false }
+    { "source": "/app", "destination": "/app/", "permanent": false },
+    { "source": "/machines", "destination": "/machines/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/api/separate", "destination": "/hosted/separate.json" }

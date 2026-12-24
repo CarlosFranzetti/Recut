@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* tools/site-check.js (N1, Brand team): checks the demo site in headless Chromium. For the root page and every page under
+/* tools/site-check.js (N1, Brand team): checks the demo site in headless Chromium. For the root page, the machines page and every page under
  * site/, at 1280 and 390 px wide: it loads with no console error or page error, no failed request (network failure or
  * HTTP status 400 or more), no horizontal overflow; every internal link (a, link, img, source, video, track, script)
  * resolves to a file the site would serve. Also: every page has the icon, apple-touch-icon, manifest, theme-color and
@@ -49,7 +49,7 @@ function serve() {
 }
 
 (async function () {
-  var pages = ['index.html'].concat(fs.readdirSync(path.join(ROOT, 'site')).filter(function (f) { return /\.html$/.test(f); }).sort().map(function (f) { return 'site/' + f; }));
+  var pages = ['index.html', 'machines/index.html'].concat(fs.readdirSync(path.join(ROOT, 'site')).filter(function (f) { return /\.html$/.test(f); }).sort().map(function (f) { return 'site/' + f; }));
   var pw = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
   fs.mkdirSync(OUT, { recursive: true });
   var srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port;

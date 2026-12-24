@@ -513,3 +513,11 @@ The entry above says `main` was fast-forwarded to the milestone. It was not: tha
 - `tools/doc-shots.js` takes a phone-sized shot as a phone (touch, mobile); `solo-909-phone.png` and `solo-303-phone.png` retaken with it.
 - **README:** the phone RC-909 picture replaced by the desktop one, full width under the other four.
 - Checks: solo 245, pages-audio 39, site 112, browser 56, panels 275, each exit 0.
+
+## 2026-12-24 13:59 EST (18:59 UTC): the machines page, Main FX, saves, export and import
+
+- The owner wrote: "I want a separate online demo of all the machines on the repo you can toggle through them and they use web audio [...] pushed and deployed to vercel with a link on the repo readme it should allow for saving patterns locally and exporting so add export import to them all and add a main fix with compressor and reverb delay you can chain and collapse no timeline no mixer each one runs individually". "Main fix" was read as Main FX.
+- Built by the coordinator, no agent: `machines/` (the page), `app/solo/rack.js` and `rack.css` (all five instrument pages), `tools/machines-check.js`; `vercel.json` (`/machines` to `/machines/`); links in `README.md`, the front page and the site's bar; `solo.js` (a page can start again if the browser holds its audio back, the panel fits above the dock), `drums-solo.js` (a restored session keeps its own voice sources), `panels.js` (the RC-909's two status lines moved up, the overlap found on 10 December gone).
+- **Measured:** the reverb at 60 % and 6 s leaves -52 to -40 dB 1.5 s after the stop where the dry machine leaves silence; the compressor passes quiet sound within 0.01 dB of unity at four settings with Make-up at 0 (the browser's own make-up gain, worked out from the specification's curve, is taken off); a file exported, the machine started over, the file imported: tracks, tempo and effects identical on all five.
+- **Checks:** machines 67, solo 245, panels 275, pages-audio 39 (three runs side by side: 11, 14, 14), site 132, browser 56, importer 50, themes-browser 409 (failed once in the crowded run, passed alone) and the rest of the suite, each exit 0. Pictures of the machine pages retaken; their listed sizes in `doc-shots.js` changed with the layout.
+- Not done: Safari and Firefox; a listening test; a WAV export from the machine pages (not asked).

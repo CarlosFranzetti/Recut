@@ -216,7 +216,8 @@
       var w = Math.max(200, S.panel.clientWidth - (portrait ? 8 : 16));
       var hh = Math.round(w * sz.h / sz.w);
       if (!portrait) {                                  // the desk: fit the width and the height left under the bar
-        var top = S.panel.getBoundingClientRect().top + (root.scrollY || 0), room = Math.max(320, (root.innerHeight || 800) - top - 40);
+        // the Main FX dock (rack.js) stands at the foot of the window: the panel is fitted above it
+        var top = S.panel.getBoundingClientRect().top + (root.scrollY || 0), room = Math.max(320, (root.innerHeight || 800) - top - (api.dockHeight ? api.dockHeight() + 10 : 40));
         if (hh > room) { hh = room; w = Math.round(hh * sz.w / sz.h); }
       }
       panel.el.style.width = w + 'px'; panel.el.style.height = hh + 'px';
@@ -443,7 +444,7 @@
           text = store.exportText(type, id);
           fill(id);
         } catch (e) { text = ''; }
-        dialog({ title: isPat ? 'Pattern as text' : 'Patch as text', note: 'Downloads are blocked here: copy this text and keep it, then paste it back with Paste text.', text: text, readOnly: true,
+        dialog({ title: isPat ? 'Pattern as text' : 'Patch as text', note: 'Copy this text and keep it, then load it again with Paste text. Export, in the bar, keeps the whole machine as a file.', text: text, readOnly: true,
           buttons: [['Copy', function (r) { return copyText(r.ta, text); }]] });
       });
       var ps = h('button', { type: 'button', className: 'so-btn', 'aria-label': isPat ? 'Paste a pattern as text' : 'Paste a patch as text' }, g, 'Paste text');
@@ -495,10 +496,15 @@
       if (S.engine) S.engine.value = plain ? 'webaudio' : 'worklet';
       return kind;
     }
+    var starting = false;
     function start() {
       if (started) return;
+      // a second tap while the context waits for a gesture (Safari, or a page opened inside the machines page): resume it
+      if (starting) { try { var c0 = host.context(); if (c0 && c0.state !== 'running' && c0.resume) c0.resume().catch(function () {}); } catch (e) { /* ignore */ } return; }
+      starting = true;
       if (S['gate-note']) S['gate-note'].textContent = 'Starting…';
       host.start().then(function (ok) {
+        starting = false;
         if (!ok) { if (S['gate-note']) S['gate-note'].textContent = 'This browser could not start audio. Try another browser, or tap again.'; return; }
         started = true;
         if (S.gate) S.gate.hidden = true;
@@ -513,6 +519,7 @@
       });
     }
     if (S.start) S.start.addEventListener('click', start);
+    api.start = start;
 
     // ---- a fresh audio context, on the engine `plain` names, keeping the document and the position (Host.setAudioOptions
     // builds a new context when the latency hint changes; the hint alternates between 'interactive' and 'balanced'). The
@@ -679,8 +686,24 @@
     paintBar();
     root.requestAnimationFrame(frame);
     api.paint = paintBar;
+    api.fit = fit;
+    // a document put on the machine whole (rack.js: a save, a file, start over): the drive slider follows it, the panel
+    // draws it, and the transport goes on if it was running
+    api.afterLoad = function (wasPlaying) {
+      if (S.drive && o.drive) {
+        var dt = null; host.document().tracks.forEach(function (t) { if (t.name === dev) (t.chain || []).forEach(function (u) { if (u && u.name === 'drive') dt = u; }); });
+        S.drive.value = dt && !dt.bypass ? String(dt.drive) : '0';
+      }
+      if (panel) { try { panel.dispose(); } catch (e) { /* ignore */ } panel = null; }
+      mount();
+      if (wasPlaying && started) { host.transport.loop(loopRef()); host.transport.play(); if (o.onToggle) { try { o.onToggle(api); } catch (e) { /* ignore */ } } }
+      paintBar();
+    };
+    if (root.SoloRack && typeof root.SoloRack.attach === 'function') { try { root.SoloRack.attach(api, o); fit(); } catch (e) { if (root.console) console.error(e); } }
     return api;
   }
 
-  root.Solo = { boot: boot, parse: parse, note: noteOf, version: 1 };
+  // inside the machines page (/machines/): that page has the logo and the machine's name, so this one leaves them out
+  try { if (doc.documentElement && /[?&]embed=1/.test(String(root.location && root.location.search))) doc.documentElement.setAttribute('data-embed', 'true'); } catch (e) { /* ignore */ }
+  root.Solo = { boot: boot, parse: parse, note: noteOf, dialog: dialog, version: 1 };
 })();

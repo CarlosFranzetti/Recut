@@ -8,6 +8,9 @@
 
 # ReCut
 
+**[Play the machines in your browser](https://recut-ruddy.vercel.app/machines/)**: the RC-303, RC-D, RC-106, RC-808 and RC-909 on one page, nothing to install.
+**[Open the app](https://recut-ruddy.vercel.app/app/)**: the full program.
+
 ReCut is a remix program that takes a record apart and builds it again with its own instruments. You give it a song:
 it separates the song into stems, reads the tempo and the first downbeat, and puts the stems on a timeline beside its
 own drum machines, synths and sampler, where you edit, mix and export. It runs in a web browser and as an Electron
@@ -73,6 +76,19 @@ cd app
 npm install     # downloads Electron, once
 npm start
 ```
+
+**The machines page**, <http://localhost:8000/machines/> on the same server and
+[online](https://recut-ruddy.vercel.app/machines/), puts the five instruments behind one bar: pick one and it fills the
+window. Each runs by itself with its own sequencer, on Web Audio; there is no timeline and no mixer, and one plays at a
+time.
+
+![The machines page with the RC-909 in front and Main FX open](docs/screenshots/machines.png)
+
+- **Main FX**, at the foot of the window: a compressor, a delay and a reverb. Switch each on or off, move it earlier or
+  later in the chain with the arrows, fold it to its title, or close the whole strip to one line.
+- **Save** keeps a machine (every pattern, its sound, the tempo and the Main FX) in your browser. **Export** downloads the
+  same as a file, `<name>.rc-909.recut.json`, and **Import** loads one, or drop the file on the page. What you were doing
+  also comes back at your next visit; **Manage** deletes saves and has **Start over**.
 
 **The instrument pages** run from the same server and each plays on its own, on a computer or a phone. Tap the page once
 to start the sound:
@@ -159,17 +175,17 @@ exit 0:
 | `analysis-check` | 26 | `classics-check` | 198 |
 | `drums-check` | 382 | `export-check` | 66 |
 | `faces-check` | 2706 | `fx-check` | 175 |
-| `import-view-check` | 131 | `importer-check` | 41 |
+| `import-view-check` | 137 | `importer-check` | 41 |
 | `info-check` | 266 | `pages-audio-check` | 39 |
 | `panels-check` | 275 | `presets-check` | 1909 |
 | `processors-check` | 92 | `sampled909-check` | 116 |
 | `separate-check` | 25 | `shell-files-check` | 227 |
-| `shell-separate-check` | 97 | `site-check` | 113 |
+| `shell-separate-check` | 97 | `site-check` | 132 |
 | `solo-check` | 245 | `step-view-check` | 102 |
 | `synths-check` | 169 | `system-editor-check` | 145 |
 | `themes-browser-check` | 409 | `themes-check` | 46 |
 | `transcribe-check` | 117 | `views-check` | 188 |
-| `widgets-check` | 157 | | |
+| `widgets-check` | 157 | `machines-check` | 67 |
 
 `themes-browser-check` failed one row in one earlier run the same day and has passed since; the cause is not known.
 
